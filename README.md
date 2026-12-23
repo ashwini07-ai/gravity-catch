@@ -1,2 +1,2 @@
 # gravity-catch
-An interactive arcade game built with JavaScript and p5.js, where players move a paddle to catch positive orbs and avoid negative ones. Includes collision detection, falling objects, and a live scoring system.
+Built a JavaScript catching game (2024); rebuilt it with p5.js (December 2026), adding positive and negative scoring, random ball speeds and spark effects.
