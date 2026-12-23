@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+</head>
+<body>
+  <script>
+    let lineX = 250;
+    let lineWidth = 100;
+
+    // small, medium, medium-large, large, extra large
+    let sizes = [30, 40, 55, 70, 85];
+    let colors = ["lime", "cyan", "yellow", "orange", "red"];
+
+    let balls = [];
+    let totalBalls = 5;
+    let spacing = 180;
+
+    // Change these to make the game slower or faster
+    let slowest = 3;
+    let fastest = 8;
+
+    let sparks = [];
+    let score = 0;
+
+    function setup() {
+      createCanvas(600, 500);
+
+      for (let i = 0; i < totalBalls; i++) {
+        balls.push(makeBall(-i * spacing));
+      }
+    }
+
+    function draw() {
+      background(0);
+      moveLine();
+      drawLine();
+
+      for (let i = 0; i < balls.length; i++) {
+        moveBall(i);
+        drawBall(balls[i]);
+        checkCatch(i);
+      }
+
+      drawSparks();
+      drawScore();
+    }
+
+    function makeBall(startY) {
+      let type = floor(random(5));
+      let number = floor(random(1, 7)) * 10; // 10 to 60
+
+      // Types 2, 3 and 4 are the large ones
+      if (type >= 2) {
+        number = -number;
+      }
+
+      return {
+        x: random(50, 550),
+        y: startY,
+        size: sizes[type],
+        color: colors[type],
+        value: number,
+        speed: random(slowest, fastest)
+      };
+    }
+
+    function moveBall(i) {
+      balls[i].y = balls[i].y + balls[i].speed;
+
+      if (balls[i].y > 550) {
+        balls[i] = makeBall(balls[i].y - totalBalls * spacing);
+      }
+    }
+
+    function checkCatch(i) {
+      let ball = balls[i];
+      let radius = ball.size / 2;
+
+      let touchingHeight = ball.y + radius >= 470 && ball.y - radius <= 480;
+      let touchingWidth = ball.x + radius >= lineX && ball.x - radius <= lineX + lineWidth;
+
+      if (touchingHeight && touchingWidth) {
+        score = score + ball.value;
+        makeSparks(ball.x, 470, ball.color);
+        balls[i] = makeBall(ball.y - totalBalls * spacing);
+      }
+    }
+
+    // Little bubbles that fly out from the hit
+    function makeSparks(x, y, sparkColor) {
+      for (let i = 0; i < 12; i++) {
+        sparks.push({
+          x: x,
+          y: y,
+          speedX: random(-4, 4),
+          speedY: random(-5, 0),
+          size: random(8, 14),
+          color: sparkColor
+        });
+      }
+    }
+
+    function drawSparks() {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        let spark = sparks[i];
+        spark.x = spark.x + spark.speedX;
+        spark.y = spark.y + spark.speedY;
+        spark.size = spark.size - 0.5;
+
+        if (spark.size <= 0) {
+          sparks.splice(i, 1); // remove it
+        } else {
+          fill(spark.color);
+          circle(spark.x, spark.y, spark.size);
+        }
+      }
+    }
+
+    function drawScore() {
+      fill(255);
+      textAlign(RIGHT, TOP);
+      textSize(24);
+      text("Score: " + score, width - 15, 15);
+    }
+
+    function drawBall(ball) {
+      fill(ball.color);
+      circle(ball.x, ball.y, ball.size);
+
+      let label = ball.value;
+      if (ball.value > 0) {
+        label = "+" + ball.value;
+      }
+
+      fill(0);
+      textAlign(CENTER, CENTER);
+      textSize(14);
+      text(label, ball.x, ball.y);
+    }
+
+    function moveLine() {
+      lineX = mouseX - lineWidth / 2;
+
+      if (lineX < 0) {
+        lineX = 0;
+      }
+      if (lineX > width - lineWidth) {
+        lineX = width - lineWidth;
+      }
+    }
+
+    function drawLine() {
+      fill(255);
+      rect(lineX, 470, lineWidth, 10);
+    }
+  </script>
+</body>
+</html>
